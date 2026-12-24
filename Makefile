@@ -1,6 +1,6 @@
-# Makefile pour Easy API Core
+# Makefile pour Easy API Maker
 
-.PHONY: help install test test-coverage test-coverage-html clean rebuild coverage
+.PHONY: help install install-dev test test-coverage test-coverage-html coverage rebuild test-filter clean-code clean start stop shell connect phpunit
 
 # Couleurs
 GREEN := \033[0;32m
@@ -50,7 +50,7 @@ clean-code: ## Appliquer les corrections de style PHP
 	docker compose exec -T app composer run clean-code
 
 clean: ## Nettoyer les fichiers générés
-	rm -rf .phpunit.cache coverage
+	rm -rf .phpunit.cache .phpunit.result.cache coverage
 	docker compose down
 
 start: ## Démarrer le conteneur Docker
@@ -63,7 +63,7 @@ shell: ## Ouvrir un shell dans le conteneur
 	docker compose exec app sh
 
 connect: ## Se connecter au conteneur avec un shell interactif
-	docker exec -it easy-api-core-app sh
+	docker exec -it easy-api-maker-app sh
 
 phpunit: ## Exécuter PHPUnit directement
 	./vendor/bin/phpunit --configuration phpunit.xml.dist
