@@ -32,6 +32,16 @@ easy-api-maker/
 
 Les dépendances et les bundles associés sont décrits dans le README et `composer.json`. Vérifier les APIs réelles dans `vendor/` avant de créer une doublure ou d’utiliser une méthode Doctrine, Symfony, Twig ou `easy-api-core`.
 
+## Distribution Composer
+
+Le fichier `.gitattributes` marque avec `export-ignore` les tests, la configuration PHPUnit, Docker, le Makefile, le lockfile et les métadonnées réservés au développement. Ces fichiers restent dans le dépôt mais sont exclus des archives de distribution utilisées par Composer. Ces règles ne s’appliquent pas aux clones Git.
+
+Ne pas retirer ces exclusions lors de l’ajout de fichiers de développement. Le code du bundle, `config/`, `templates/`, `composer.json` et `README.md` doivent rester dans l’archive. Après toute modification de `.gitattributes`, vérifier son contenu avec :
+
+```bash
+git archive --worktree-attributes --format=tar HEAD | tar -tf -
+```
+
 ## Environnement de développement
 
 Depuis la racine du dépôt, avec Docker et le plugin Compose :
