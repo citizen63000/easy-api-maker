@@ -46,12 +46,12 @@ class AbstractGenerator
     /**
      * @throws DBALException
      */
-    protected function loadEntityConfigFromDatabase(string $entityName, string $tableName, string $schema = null, string $parentEntityName = null, string $inheritanceType = null, string $context =null): EntityConfiguration
+    protected function loadEntityConfigFromDatabase(string $entityName, string $tableName, ?string $schema = null, ?string $parentEntityName = null, ?string $inheritanceType = null, ?string $context = null): EntityConfiguration
     {
         return EntityConfigLoader::createEntityConfigFromDatabase($this->getDoctrine()->getManager(), $entityName, $tableName, $schema, $parentEntityName, $inheritanceType, $context);
     }
 
-    protected function loadEntityConfig(string $entityName, string $context = null): ?EntityConfiguration
+    protected function loadEntityConfig(string $entityName, ?string $context = null): ?EntityConfiguration
     {
         $this->config = EntityConfigLoader::findAndCreateFromEntityName($entityName, $context);
 

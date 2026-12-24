@@ -45,6 +45,16 @@ Le projet est monté dans `/app` dans le conteneur. Les commandes ci-dessous sup
 
 ## Tests unitaires
 
+### État mesuré
+
+- **11 fichiers de test**, **51 tests**, **247 assertions**, aucun test skippé.
+- Dernier rapport `--coverage-text` avec la configuration actuelle :
+  - classes : **21,43 %** (3/14) ;
+  - méthodes : **68,75 %** (55/80) ;
+  - lignes : **79,70 %** (589/739).
+
+Mettre à jour ces chiffres lorsque la suite ou le périmètre de couverture change. La configuration utilise `processUncoveredFiles=true` et inclut `Command/`, `DependencyInjection/`, `Framework/` et `EasyApiMaker.php`.
+
 ### Exécuter les tests
 
 ```bash
@@ -75,7 +85,7 @@ Le rapport HTML est écrit dans `coverage/index.html`, qui ne doit pas être sui
 
 ### Écrire et faire évoluer les tests
 
-1. Créer `tests/<Chemin>/<Classe>Test.php` et étendre `PHPUnit\Framework\TestCase`.
+1. Créer `tests/<Chemin>/<Classe>Test.php` et étendre `EasyApiMaker\Tests\TestCase`, ou `PHPUnit\Framework\TestCase` lorsque le test ne touche pas au système de fichiers.
 2. Utiliser le namespace `EasyApiMaker\Tests\<Chemin>` ; l’autoload-dev est configuré dans `composer.json`.
 3. Placer les factories et sous-classes réutilisables dans `tests/Fixtures/`.
 4. Exécuter le nouveau fichier, puis `make test`.

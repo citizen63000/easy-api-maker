@@ -93,7 +93,7 @@ class EntityGenerator extends AbstractGenerator
                 'adder' => $field->getAdderName(),
                 'remover' => $field->getRemoverName(),
                 'entityClassName' => $field->getEntityClassName(),
-                'entityVarName' => lcfirst($field->getEntityClassName()),
+                'entityVarName' => lcfirst($field->getEntityClassName() ?? ''),
                 'field' => $field,
                 'defaultValue' => 'boolean' === $field->getType() ? ($field->getDefaultValue() ? 'true' : 'false') : $field->getDefaultValue(),
                 'annotations' => $annotations,
@@ -207,7 +207,7 @@ class EntityGenerator extends AbstractGenerator
      * @throws \Doctrine\DBAL\DBALException
      * @throws \ReflectionException
      */
-    public function generate(string $tableName, string $entityName, string $schema = null, string $parentName = null, string $inheritanceType = null, string $context = null, bool $dumpExistingFiles = true): string
+    public function generate(string $tableName, string $entityName, ?string $schema = null, ?string $parentName = null, ?string $inheritanceType = null, ?string $context = null, bool $dumpExistingFiles = true): string
     {
         $this->config = $this->loadEntityConfigFromDatabase($entityName, $tableName, $schema, $parentName, $inheritanceType, $context);
 

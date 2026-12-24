@@ -9,7 +9,7 @@ class FormGenerator extends AbstractGenerator
 {
     protected static string $templatesDirectory = '/doctrine';
 
-    public function generate(?string $context, string $entityName, string $parent = null, bool $dumpExistingFiles = false): string
+    public function generate(?string $context, string $entityName, ?string $parent = null, bool $dumpExistingFiles = false): string
     {
         $this->config = $this->loadEntityConfig($entityName, $context);
         $destinationDir = $this->getFormDirectoryPath();

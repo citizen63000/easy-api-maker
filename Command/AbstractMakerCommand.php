@@ -20,7 +20,7 @@ abstract class AbstractMakerCommand extends AbstractCommand
     protected ?Environment $twig;
     protected FormFactoryInterface $formFactory;
 
-    public function __construct(string $name = null, ContainerInterface $container = null, Environment $twig = null, FormFactoryInterface $formFactory = null)
+    public function __construct(?string $name = null, ?ContainerInterface $container = null, ?Environment $twig = null, ?FormFactoryInterface $formFactory = null)
     {
         parent::__construct($name, $container);
         $this->twig = $twig;
@@ -47,7 +47,7 @@ abstract class AbstractMakerCommand extends AbstractCommand
         }
     }
 
-    protected function generateRepository(OutputInterface $output, string $entityName, string $context = null, bool $dumpExistingFiles = false): array
+    protected function generateRepository(OutputInterface $output, string $entityName, ?string $context = null, bool $dumpExistingFiles = false): array
     {
         $output->writeln("\n------------- Generate Entity class -------------");
         $generator = new RepositoryGenerator($this->getContainer(), $this->getTwig());
@@ -59,7 +59,7 @@ abstract class AbstractMakerCommand extends AbstractCommand
     }
 
 
-    protected function generateForm(OutputInterface $output, string $entityName, $parent = null, string $context = null, bool $dumpExistingFiles = false): string
+    protected function generateForm(OutputInterface $output, string $entityName, $parent = null, ?string $context = null, bool $dumpExistingFiles = false): string
     {
         $output->writeln('------------- Generate Form -------------');
         $generator = new FormGenerator($this->getContainer(), $this->getTwig());
@@ -69,7 +69,7 @@ abstract class AbstractMakerCommand extends AbstractCommand
         return $filePath;
     }
 
-    protected function generateCrud(OutputInterface $output, string $entityName, string $parent = null, string $context = null, bool $dumpExistingFiles = false): string
+    protected function generateCrud(OutputInterface $output, string $entityName, ?string $parent = null, ?string $context = null, bool $dumpExistingFiles = false): string
     {
         $output->writeln("\n------------- Generate CRUD -------------");
         $generator = new CrudGenerator($this->getContainer(), $this->getTwig());

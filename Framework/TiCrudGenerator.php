@@ -270,7 +270,7 @@ class TiCrudGenerator extends AbstractGenerator
         return static::$sqlContent;
     }
 
-    protected function prepareSqlInsertData(EntityConfiguration $config, array $fixtures, EntityConfiguration $childEntityConfig = null): array
+    protected function prepareSqlInsertData(EntityConfiguration $config, array $fixtures, ?EntityConfiguration $childEntityConfig = null): array
     {
         $columns = [];
         $values = [];
