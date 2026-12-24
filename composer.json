@@ -5,7 +5,7 @@
   "keywords": ["api", "rest", "symfony"],
   "require": {
     "php": ">=8.3",
-    "citizen63000/easy-api-core": "dev-main|^2.2.0",
+    "citizen63000/easy-api-core": "dev-dev-3.0",
     "friendsofphp/php-cs-fixer": "@stable",
     "twig/twig": "^3.0"
   },

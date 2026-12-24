@@ -17,12 +17,14 @@ abstract class AbstractMakerCommand extends AbstractCommand
 {
     protected static string $commandPrefix = 'api:make';
 
+    protected ?ContainerInterface $container;
     protected ?Environment $twig;
     protected FormFactoryInterface $formFactory;
 
     public function __construct(?string $name = null, ?ContainerInterface $container = null, ?Environment $twig = null, ?FormFactoryInterface $formFactory = null)
     {
-        parent::__construct($name, $container);
+        parent::__construct($name);
+        $this->container = $container;
         $this->twig = $twig;
         $this->formFactory = $formFactory;
     }
@@ -30,6 +32,11 @@ abstract class AbstractMakerCommand extends AbstractCommand
     protected function getContainer(): ContainerInterface
     {
         return $this->container;
+    }
+
+    public function getParameter(string $name): \UnitEnum|float|array|bool|int|string|null
+    {
+        return $this->container->getParameter($name);
     }
 
     protected function getTwig(): Environment

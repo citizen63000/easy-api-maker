@@ -18,6 +18,7 @@ final class AbstractMakerCommandTest extends TestCase
 
         self::assertSame($this->container, $command->container());
         self::assertSame($twig, $command->twig());
+        self::assertSame($this->temporaryDirectory, $command->getParameter('kernel.project_dir'));
     }
 
     public function testValidateEntityNameAcceptsCamelCaseName(): void
