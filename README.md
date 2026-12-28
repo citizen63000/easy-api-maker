@@ -45,6 +45,12 @@ easy_api_maker:
         serialized_form: 'EasyApiBundle\Util\Forms\SerializedForm'
 ```
 
+## Doctrine mappings
+
+Entities are generated with PHP attributes.
+
+`api:make:repository` updates the entity's `#[ORM\Entity]` attribute with the generated repository class. Existing `repositoryClass` values are replaced and other attribute arguments are preserved.
+
 ## Commands
 
 All commands take a required `entity_name` argument (entity short name, underscores are rejected) and support `--context` (`-co`) to generate inside a context sub-namespace/folder, plus `--no-dump` (`-nd`) to skip dumping/regenerating existing files. Generated files are passed through `php-cs-fixer` automatically.

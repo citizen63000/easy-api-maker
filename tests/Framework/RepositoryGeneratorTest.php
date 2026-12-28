@@ -21,38 +21,66 @@ final class RepositoryGeneratorTest extends TestCase
         self::assertSame(['EasyApiBundle\\Util\\AbstractRepository'], $content['uses']);
     }
 
-    public function testUpdateEntityAddsRepositoryClassToEmptyEntityAnnotation(): void
+    public function testUpdateEntityAddsRepositoryClassToEmptyEntityAttribute(): void
     {
         $config = EntityFactory::configuration();
-        $this->createEntityFile($config, '@ORM\\Entity()');
+        $this->createEntityFile($config, '#[ORM\\Entity]');
         $config->setRepositoryClass('App\\Repository\\Blog\\ArticleRepository');
 
-        $path = $this->createGenerator($config)->updateEntityAnnotation();
+        $path = $this->createGenerator($config)->updateEntityAttribute();
 
         self::assertSame('src/Entity/Blog/Article.php', $path);
         self::assertStringContainsString(
-            '@ORM\\Entity(repositoryClass="App\\Repository\\Blog\\ArticleRepository")',
+            '#[ORM\\Entity(repositoryClass: \\App\\Repository\\Blog\\ArticleRepository::class)]',
             file_get_contents($path)
+        );
+    }
+
+    public function testUpdateEntityAddsRepositoryClassToEntityAttributeWithParentheses(): void
+    {
+        $config = EntityFactory::configuration();
+        $this->createEntityFile($config, '#[ORM\\Entity()]');
+        $config->setRepositoryClass('App\\Repository\\Blog\\ArticleRepository');
+
+        $this->createGenerator($config)->updateEntityAttribute();
+
+        self::assertStringContainsString(
+            '#[ORM\\Entity(repositoryClass: \\App\\Repository\\Blog\\ArticleRepository::class)]',
+            file_get_contents('src/Entity/Blog/Article.php')
         );
     }
 
     public function testUpdateEntityReplacesExistingRepositoryClass(): void
     {
         $config = EntityFactory::configuration();
-        $this->createEntityFile($config, '@ORM\\Entity(repositoryClass="App\\Repository\\OldRepository")');
+        $this->createEntityFile($config, '#[ORM\\Entity(repositoryClass: \\App\\Repository\\OldRepository::class)]');
         $config->setRepositoryClass('App\\Repository\\Blog\\ArticleRepository');
 
-        $this->createGenerator($config)->updateEntityAnnotation();
+        $this->createGenerator($config)->updateEntityAttribute();
 
         $content = file_get_contents('src/Entity/Blog/Article.php');
         self::assertStringContainsString('App\\Repository\\Blog\\ArticleRepository', $content);
         self::assertStringNotContainsString('App\\Repository\\OldRepository', $content);
     }
 
+    public function testUpdateEntityPreservesOtherEntityAttributeArguments(): void
+    {
+        $config = EntityFactory::configuration();
+        $this->createEntityFile($config, '#[ORM\\Entity(readOnly: true)]');
+        $config->setRepositoryClass('App\\Repository\\Blog\\ArticleRepository');
+
+        $this->createGenerator($config)->updateEntityAttribute();
+
+        self::assertStringContainsString(
+            '#[ORM\\Entity(readOnly: true, repositoryClass: \\App\\Repository\\Blog\\ArticleRepository::class)]',
+            file_get_contents('src/Entity/Blog/Article.php')
+        );
+    }
+
     public function testGenerateWritesRepositoryAndUpdatesEntity(): void
     {
         $config = EntityFactory::configuration();
-        $this->createEntityFile($config, '@ORM\\Entity()');
+        $this->createEntityFile($config, '#[ORM\\Entity]');
         $twig = $this->createTemplateTwig([
             'skel/doctrine/entity_repository.php.twig' => 'doctrine/entity_repository.php.twig',
         ]);
@@ -66,20 +94,18 @@ final class RepositoryGeneratorTest extends TestCase
         self::assertStringContainsString('namespace App\\Repository\\Blog;', $repository);
         self::assertStringContainsString('class ArticleRepository extends AbstractRepository', $repository);
         self::assertStringContainsString(
-            '@ORM\\Entity(repositoryClass="App\\Repository\\Blog\\ArticleRepository")',
+            '#[ORM\\Entity(repositoryClass: \\App\\Repository\\Blog\\ArticleRepository::class)]',
             file_get_contents($paths[1])
         );
     }
 
-    private function createEntityFile(EntityConfiguration $config, string $annotation): void
+    private function createEntityFile(EntityConfiguration $config, string $attribute): void
     {
         mkdir('src/Entity/Blog', 0755, true);
         $content = <<<PHP
 <?php
 
-/**
- * {$annotation}
- */
+{$attribute}
 class Article
 {
 }
@@ -98,7 +124,7 @@ PHP;
                 return $this->generateContent();
             }
 
-            public function updateEntityAnnotation(): string
+            public function updateEntityAttribute(): string
             {
                 return $this->updateEntityClass();
             }
