@@ -11,9 +11,16 @@
     "twig/twig": "^3.0"
   },
   "require-dev": {
+    "citizen63000/easy-api-tests": "5.0.x-dev",
     "phpunit/phpunit": "9.*",
     "symfony/phpunit-bridge": "^6.4"
   },
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/citizen63000/easy-api-tests"
+    }
+  ],
   "config": {
     "discard-changes": true,
     "platform": {

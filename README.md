@@ -26,7 +26,7 @@ return [
 ];
 ```
 
-Requires PHP ^8.4, `citizen63000/easy-api-core` and `citizen63000/easy-api-bundle`.
+Requires PHP ^8.4, `citizen63000/easy-api-core` and `citizen63000/easy-api-bundle`. The development dependencies also include `citizen63000/easy-api-tests` `5.0.x-dev`, installed from its GitHub VCS repository.
 
 ## Configuration
 
