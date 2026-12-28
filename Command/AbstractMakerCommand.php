@@ -45,6 +45,17 @@ abstract class AbstractMakerCommand extends AbstractCommand
         return $this->twig;
     }
 
+    protected function formatPathForConsole(string $filePath): string
+    {
+        $projectDir = rtrim((string) $this->container->getParameter('kernel.project_dir'), '/');
+
+        return str_replace(
+            ['file://'.$projectDir.'/', $projectDir.'/', 'file://'],
+            ['', '', ''],
+            $filePath
+        );
+    }
+
     /**
      * @param string $name
      */
@@ -60,8 +71,8 @@ abstract class AbstractMakerCommand extends AbstractCommand
         $output->writeln("\n------------- Generate Entity class -------------");
         $generator = new RepositoryGenerator($this->getContainer(), $this->getTwig());
         $filePath = $generator->generate($entityName, $context, $dumpExistingFiles);
-        $output->writeln("file://$filePath[0] created.");
-        $output->writeln("file://$filePath[1] modified.");
+        $output->writeln($this->formatPathForConsole($filePath[0]).' created.');
+        $output->writeln($this->formatPathForConsole($filePath[1]).' modified.');
         
         return $filePath;
     }
@@ -72,7 +83,7 @@ abstract class AbstractMakerCommand extends AbstractCommand
         $output->writeln('------------- Generate Form -------------');
         $generator = new FormGenerator($this->getContainer(), $this->getTwig());
         $filePath = $generator->generate($context, $entityName, $parent, $dumpExistingFiles);
-        $output->writeln("file://{$filePath} created.\n");
+        $output->writeln($this->formatPathForConsole($filePath)." created.\n");
         
         return $filePath;
     }
@@ -82,7 +93,7 @@ abstract class AbstractMakerCommand extends AbstractCommand
         $output->writeln('------------- Generate Filter Model -------------');
         $generator = new FilterModelGenerator($this->getContainer(), $this->getTwig());
         $filePath = $generator->generate($context, $entityName, $dumpExistingFiles);
-        $output->writeln("file://{$filePath} created.\n");
+        $output->writeln($this->formatPathForConsole($filePath)." created.\n");
 
         return $filePath;
     }
@@ -92,7 +103,7 @@ abstract class AbstractMakerCommand extends AbstractCommand
         $output->writeln("\n------------- Generate CRUD -------------");
         $generator = new CrudGenerator($this->getContainer(), $this->getTwig());
         $filePath = $generator->generate($context, $entityName, $dumpExistingFiles);
-        $output->writeln("file://{$filePath} created.");
+        $output->writeln($this->formatPathForConsole($filePath).' created.');
         
         return $filePath;
     }
@@ -110,7 +121,7 @@ abstract class AbstractMakerCommand extends AbstractCommand
         $filesPath = $generator->generate($context, $entityName, $dumpExistingFiles);
         foreach ($filesPath as $type => $file) {
             $type = ucfirst($type);
-            $output->writeln("file://{$file} created.");
+            $output->writeln($this->formatPathForConsole($file).' created.');
         }
     }
 }

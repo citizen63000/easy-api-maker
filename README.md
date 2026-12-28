@@ -53,7 +53,7 @@ Entities are generated with PHP attributes.
 
 ## Commands
 
-All commands take a required `entity_name` argument (entity short name, underscores are rejected) and support `--context` (`-co`) to generate inside a context sub-namespace/folder, plus `--no-dump` (`-nd`) to skip dumping/regenerating existing files. Generated files are passed through `php-cs-fixer` automatically.
+All commands take a required `entity_name` argument (entity short name, underscores are rejected) and support `--context` (`-co`) to generate inside a context sub-namespace/folder, plus `--no-dump` (`-nd`) to skip dumping/regenerating existing files. Generated files are passed through `php-cs-fixer` automatically. Console output displays paths relative to the project root, without a `file://` prefix.
 
 | Command | Description | Generator | Typical use |
 |---------|-------------|-----------|-------------|
