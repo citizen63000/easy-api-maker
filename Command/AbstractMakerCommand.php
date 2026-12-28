@@ -4,6 +4,7 @@ namespace EasyApiMaker\Command;
 
 use EasyApiCore\Command\AbstractCommand;
 use EasyApiMaker\Framework\CrudGenerator;
+use EasyApiMaker\Framework\FilterModelGenerator;
 use EasyApiMaker\Framework\FormGenerator;
 use EasyApiMaker\Framework\RepositoryGenerator;
 use EasyApiMaker\Framework\TiCrudGenerator;
@@ -73,6 +74,16 @@ abstract class AbstractMakerCommand extends AbstractCommand
         $filePath = $generator->generate($context, $entityName, $parent, $dumpExistingFiles);
         $output->writeln("file://{$filePath} created.\n");
         
+        return $filePath;
+    }
+
+    protected function generateFilterModel(OutputInterface $output, string $entityName, ?string $context = null, bool $dumpExistingFiles = false): string
+    {
+        $output->writeln('------------- Generate Filter Model -------------');
+        $generator = new FilterModelGenerator($this->getContainer(), $this->getTwig());
+        $filePath = $generator->generate($context, $entityName, $dumpExistingFiles);
+        $output->writeln("file://{$filePath} created.\n");
+
         return $filePath;
     }
 
