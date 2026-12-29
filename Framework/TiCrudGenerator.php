@@ -3,6 +3,7 @@
 namespace EasyApiMaker\Framework;
 
 use EasyApiCore\Model\EntityConfiguration;
+use EasyApiCore\Util\Entity\EntityConfigLoader;
 use EasyApiCore\Util\Forms\FormSerializer;
 use EasyApiCore\Util\String\CaseConverter;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -62,7 +63,7 @@ class TiCrudGenerator extends AbstractGenerator
     {
         $fileContent = $this->getTwig()->render(
             $this->getTemplatePath('crud_get.php.twig'),
-            $this->generateContent()
+            array_merge($this->generateContent(), $this->generateTraitContent('test_get'))
         );
 
         return $this->writeFile($this->getEntityTestsDirectory(), 'GetTest.php', $fileContent, $dumpExistingFiles, true);
@@ -75,7 +76,7 @@ class TiCrudGenerator extends AbstractGenerator
     {
         $fileContent = $this->getTwig()->render(
             $this->getTemplatePath('crud_get_list.php.twig'),
-            $this->generateContent()
+            array_merge($this->generateContent(), $this->generateTraitContent('test_list'))
         );
 
         return $this->writeFile($this->getEntityTestsDirectory(), 'GetListTest.php', $fileContent, $dumpExistingFiles, true);
@@ -88,7 +89,7 @@ class TiCrudGenerator extends AbstractGenerator
     {
         $fileContent = $this->getTwig()->render(
             $this->getTemplatePath('crud_describe_form.php.twig'),
-            $this->generateContent()
+            array_merge($this->generateContent(), $this->generateTraitContent('test_describeform'))
         );
 
         return $this->writeFile($this->getEntityTestsDirectory(), 'GetDescribeFormTest.php', $fileContent, $dumpExistingFiles, true);
@@ -101,7 +102,7 @@ class TiCrudGenerator extends AbstractGenerator
     {
         $fileContent = $this->getTwig()->render(
             $this->getTemplatePath('crud_delete.php.twig'),
-            $this->generateContent()
+            array_merge($this->generateContent(), $this->generateTraitContent('test_delete'))
         );
 
         return $this->writeFile($this->getEntityTestsDirectory(), 'DeleteTest.php', $fileContent, $dumpExistingFiles, true);
@@ -114,7 +115,7 @@ class TiCrudGenerator extends AbstractGenerator
     {
         $fileContent = $this->getTwig()->render(
             $this->getTemplatePath('crud_post.php.twig'),
-            $this->generateContent()
+            array_merge($this->generateContent(), $this->generateTraitContent('test_create'))
         );
 
         return $this->writeFile($this->getEntityTestsDirectory(), 'PostTest.php', $fileContent, $dumpExistingFiles, true);
@@ -127,7 +128,7 @@ class TiCrudGenerator extends AbstractGenerator
     {
         $fileContent = $this->getTwig()->render(
             $this->getTemplatePath('crud_put.php.twig'),
-            $this->generateContent()
+            array_merge($this->generateContent(), $this->generateTraitContent('test_update'))
         );
 
         return $this->writeFile($this->getEntityTestsDirectory(), 'PutTest.php', $fileContent, $dumpExistingFiles, true);
@@ -200,6 +201,19 @@ class TiCrudGenerator extends AbstractGenerator
     protected function generateDataYmlFilename(): string
     {
         return "{$this->config->getEntityName()}.yml";
+    }
+
+    /**
+     * Return the configured trait class and short name for a test template.
+     */
+    protected function generateTraitContent(string $parameter): array
+    {
+        $trait = $this->container->getParameter("easy_api_maker.traits.{$parameter}");
+
+        return [
+            'trait_use' => $trait,
+            'trait_name' => EntityConfigLoader::getShortEntityType($trait),
+        ];
     }
 
     /**

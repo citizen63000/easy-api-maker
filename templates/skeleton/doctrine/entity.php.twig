@@ -6,21 +6,17 @@ namespace {{ namespace }};
 use {{ use }};
 {% endfor %}
 
-/**
-{% for annotation in classAnnotations %}
- * {{ annotation|raw }}
+{% for attribute in classAttributes %}
+{{ attribute|raw }}
 {% endfor %}
-*/
 class {{ classname }}{% if parent != '' %} extends {{ parent }} {% endif %}
 
 {
 {% for field in fields %}
 
-    /**
-{% for annotation in field.annotations %}
-     * {{ annotation|raw }}
+{% for attribute in field.attributes %}
+    {{ attribute|raw }}
 {% endfor %}
-     */
     protected ?{{ field.type }} ${{ field.name }}{% if field.defaultValue != null %} = {{ field.defaultValue }}{% else %} = null{% endif %};
 {% endfor %}
 

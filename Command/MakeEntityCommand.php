@@ -91,7 +91,7 @@ final class MakeEntityCommand extends AbstractMakerCommand
         $output->writeln('------------- Generate Entity class -------------');
         $generator = new EntityGenerator($this->getContainer(), $this->getTwig());
         $filePath = $this->getParameter('kernel.project_dir').'/'.$generator->generate($tableName, $entityName, $schema, $parent, $inheritanceType, $context, !$dumpOption);
-        $output->writeln("file://{$filePath} created.");
+        $output->writeln($this->formatPathForConsole($filePath).' created.');
 
         $output->writeln('------------- Execute CS Fixer -------------');
         $localFilePath = str_replace($this->container->getParameter('kernel.project_dir').'/', '', $filePath);

@@ -30,9 +30,21 @@ abstract class TestCase extends PHPUnitTestCase
         $this->container->setParameter('easy_api_maker.inheritance.entity_referential', 'EasyApiBundle\\Entity\\AbstractBaseReferential');
         $this->container->setParameter('easy_api_maker.inheritance.form', 'EasyApiBundle\\Form\\Type\\AbstractApiType');
         $this->container->setParameter('easy_api_maker.inheritance.repository', 'EasyApiBundle\\Util\\AbstractRepository');
-        $this->container->setParameter('easy_api_maker.inheritance.controller', 'EasyApiBundle\\Util\\Controller\\AbstractApiController');
-        $this->container->setParameter('easy_api_maker.inheritance.serialized_form', 'EasyApiBundle\\Util\\Forms\\SerializedForm');
-        $this->container->setParameter('easy_api.traits.crud', 'EasyApiBundle\\Util\\Controller\\CrudControllerTrait');
+        $this->container->setParameter('easy_api_maker.inheritance.controller', 'EasyApiBundle\\Controller\\AbstractApiController');
+        $this->container->setParameter('easy_api_maker.inheritance.serialized_form', 'EasyApiCore\\Util\\Forms\\SerializedForm');
+        $this->container->setParameter('easy_api_maker.traits.crud', 'EasyApiBundle\\Util\\Controller\\CrudControllerTrait');
+        $this->container->setParameter('easy_api_maker.traits.crud_get', 'EasyApiBundle\\Util\\Controller\\CrudGetControllerTrait');
+        $this->container->setParameter('easy_api_maker.traits.crud_list', 'EasyApiBundle\\Util\\Controller\\CrudFilteredListControllerTrait');
+        $this->container->setParameter('easy_api_maker.traits.crud_create', 'EasyApiBundle\\Util\\Controller\\CrudCreateControllerTrait');
+        $this->container->setParameter('easy_api_maker.traits.crud_update', 'EasyApiBundle\\Util\\Controller\\CrudUpdateControllerTrait');
+        $this->container->setParameter('easy_api_maker.traits.crud_delete', 'EasyApiBundle\\Util\\Controller\\CrudDeleteControllerTrait');
+        $this->container->setParameter('easy_api_maker.traits.crud_describeform', 'EasyApiBundle\\Util\\Controller\\CrudDescribeFormControllerTrait');
+        $this->container->setParameter('easy_api_maker.traits.test_get', 'EasyApiTests\\Crud\\GetTestTrait');
+        $this->container->setParameter('easy_api_maker.traits.test_list', 'EasyApiTests\\Crud\\GetListTestTrait');
+        $this->container->setParameter('easy_api_maker.traits.test_create', 'EasyApiTests\\Crud\\CreateTestTrait');
+        $this->container->setParameter('easy_api_maker.traits.test_update', 'EasyApiTests\\Crud\\UpdateTestTrait');
+        $this->container->setParameter('easy_api_maker.traits.test_delete', 'EasyApiTests\\Crud\\DeleteTestTrait');
+        $this->container->setParameter('easy_api_maker.traits.test_describeform', 'EasyApiTests\\Crud\\GetDescribeFormTestTrait');
     }
 
     protected function tearDown(): void

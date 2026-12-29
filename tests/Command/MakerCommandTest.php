@@ -5,6 +5,7 @@ namespace EasyApiMaker\Tests\Command;
 use EasyApiMaker\Command\AbstractMakerCommand;
 use EasyApiMaker\Command\MakeCrudCommand;
 use EasyApiMaker\Command\MakeEntityCommand;
+use EasyApiMaker\Command\MakeFilterModelCommand;
 use EasyApiMaker\Command\MakeFormCommand;
 use EasyApiMaker\Command\MakeRepositoryCommand;
 use EasyApiMaker\Command\MakeTICommand;
@@ -63,6 +64,7 @@ final class MakerCommandTest extends TestCase
                 'parent' => 'pa',
                 'no-dump' => 'nd',
             ]],
+            'filter-model' => [MakeFilterModelCommand::class, 'api:make:filter-model', ['context' => 'co', 'no-dump' => 'nd']],
             'repository' => [MakeRepositoryCommand::class, 'api:make:repository', ['context' => 'co', 'no-dump' => 'nd']],
             'ti' => [MakeTICommand::class, 'api:make:ti', ['context' => 'co', 'no-dump' => 'nd']],
         ];
@@ -74,6 +76,7 @@ final class MakerCommandTest extends TestCase
             'crud' => [MakeCrudCommand::class],
             'entity' => [MakeEntityCommand::class],
             'form' => [MakeFormCommand::class],
+            'filter-model' => [MakeFilterModelCommand::class],
             'repository' => [MakeRepositoryCommand::class],
             'ti' => [MakeTICommand::class],
         ];

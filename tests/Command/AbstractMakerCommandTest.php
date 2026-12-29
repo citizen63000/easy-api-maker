@@ -18,6 +18,35 @@ final class AbstractMakerCommandTest extends TestCase
 
         self::assertSame($this->container, $command->container());
         self::assertSame($twig, $command->twig());
+        self::assertSame($this->temporaryDirectory, $command->getParameter('kernel.project_dir'));
+    }
+
+    public function testFormatPathForConsoleReturnsRelativePaths(): void
+    {
+        $command = $this->createCommand($this->createTwig());
+
+        self::assertSame(
+            'src/Entity/Article.php',
+            $command->formatPath($this->temporaryDirectory.'/src/Entity/Article.php')
+        );
+        self::assertSame(
+            'src/Entity/Article.php',
+            $command->formatPath('file://'.$this->temporaryDirectory.'/src/Entity/Article.php')
+        );
+        self::assertSame('src/Entity/Article.php', $command->formatPath('src/Entity/Article.php'));
+        self::assertSame('src/Entity/Article.php', $command->formatPath('file://src/Entity/Article.php'));
+    }
+
+    public function testFormatPathForConsoleHandlesMultiplePaths(): void
+    {
+        $command = $this->createCommand($this->createTwig());
+        $paths = "file://{$this->temporaryDirectory}/tests/data/article.yml\n"
+            ."file://{$this->temporaryDirectory}/tests/data/article.csv";
+
+        self::assertSame(
+            "tests/data/article.yml\ntests/data/article.csv",
+            $command->formatPath($paths)
+        );
     }
 
     public function testValidateEntityNameAcceptsCamelCaseName(): void
@@ -49,6 +78,11 @@ final class AbstractMakerCommandTest extends TestCase
             public function twig(): Environment
             {
                 return $this->getTwig();
+            }
+
+            public function formatPath(string $path): string
+            {
+                return $this->formatPathForConsole($path);
             }
         };
     }

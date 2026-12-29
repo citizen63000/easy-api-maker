@@ -11,7 +11,7 @@ Le [README.md](README.md) est la référence pour l’installation, la configura
 - Package Composer : `citizen63000/easy-api-maker`.
 - Namespace principal : `EasyApiMaker\`, avec autoload PSR-4 à la racine du dépôt.
 - Type : bundle Symfony de génération de code pour la famille `easy-api`.
-- PHP : `>= 8.3` ; environnement Docker de développement en PHP 8.4.
+- PHP : `^8.4` ; environnement Docker de développement en PHP 8.4.
 - PHPUnit : `9.*`.
 
 ```text
@@ -57,11 +57,11 @@ Le projet est monté dans `/app` dans le conteneur. Les commandes ci-dessous sup
 
 ### État mesuré
 
-- **11 fichiers de test**, **51 tests**, **247 assertions**, aucun test skippé.
+- **12 fichiers de test**, **61 tests**, **333 assertions**, aucun test skippé.
 - Dernier rapport `--coverage-text` avec la configuration actuelle :
-  - classes : **21,43 %** (3/14) ;
-  - méthodes : **68,75 %** (55/80) ;
-  - lignes : **79,70 %** (589/739).
+  - classes : **25,00 %** (4/16) ;
+  - méthodes : **69,66 %** (62/89) ;
+  - lignes : **81,08 %** (690/851).
 
 Mettre à jour ces chiffres lorsque la suite ou le périmètre de couverture change. La configuration utilise `processUncoveredFiles=true` et inclut `Command/`, `DependencyInjection/`, `Framework/` et `EasyApiMaker.php`.
 

@@ -11,10 +11,10 @@ use EasyApiCore\Util\String\Inflector;
 class EntityGenerator extends AbstractGenerator
 {
     public const DEFAULT_ENTITY_SKELETON = 'doctrine/entity.php.twig';
-    protected bool $useDoctrineAnnotations = true;
+    protected bool $useDoctrineAttributes = true;
 
-    protected const doctrineAnnotationAlias = 'ORM';
-    protected static string $doctrineAnnotationPrefix = '@'.self::doctrineAnnotationAlias;
+    protected const doctrineAttributeAlias = 'ORM';
+    protected static string $doctrineAttributePrefix = '#['.self::doctrineAttributeAlias.'\\';
 
     /**
      * @return array
@@ -22,7 +22,7 @@ class EntityGenerator extends AbstractGenerator
      */
     protected function generateContent()
     {
-        $content = ['fields' => [], 'uses' => [], '__construct' => ['fields' => []], 'classAnnotations' => []];
+        $content = ['fields' => [], 'uses' => [], '__construct' => ['fields' => []], 'classAttributes' => []];
         $content['namespace'] = $this->getConfig()->getNamespace();
         $content['classname'] = $this->getConfig()->getEntityName();
         $content['extend'] = $this->getConfig()->getEntityType();
@@ -71,19 +71,19 @@ class EntityGenerator extends AbstractGenerator
             }
         }
 
-        if($this->useDoctrineAnnotations) {
-            $content['uses'][] = 'Doctrine\ORM\Mapping as '.self::doctrineAnnotationAlias;
-            $content['classAnnotations'][] = static::$doctrineAnnotationPrefix.'\Entity()';
-            $schema = $this->config->getSchema() ? "schema=\"{$this->config->getSchema()}\", ": '' ;
-            $content['classAnnotations'][] = static::$doctrineAnnotationPrefix."\\Table({$schema}name=\"`{$this->config->getTableName()}`\")";
+        if($this->useDoctrineAttributes) {
+            $content['uses'][] = 'Doctrine\ORM\Mapping as '.self::doctrineAttributeAlias;
+            $content['classAttributes'][] = static::$doctrineAttributePrefix.'Entity]';
+            $schema = $this->config->getSchema() ? "schema: '{$this->config->getSchema()}', " : '';
+            $content['classAttributes'][] = static::$doctrineAttributePrefix."Table({$schema}name: '`{$this->config->getTableName()}`')]";
         }
 
-        $content['uses'][] = 'Symfony\\Component\\Serializer\\Annotation\\Groups';
+        $content['uses'][] = 'Symfony\\Component\\Serializer\\Attribute\\Groups';
 
         foreach ($this->getConfig()->getFields() as $field) {
 
-            $annotations = $this->useDoctrineAnnotations ? $this->getDoctrineAnnotationsForField($field) : [];
-            $annotations = array_merge($annotations, $this->generateSerializerAnnotationsForField($field));
+            $attributes = $this->useDoctrineAttributes ? $this->getDoctrineAttributesForField($field) : [];
+            $attributes = array_merge($attributes, $this->generateSerializerAttributesForField($field));
 
             $content['fields'][] = [
                 'name' => $field->getName(),
@@ -96,7 +96,7 @@ class EntityGenerator extends AbstractGenerator
                 'entityVarName' => lcfirst($field->getEntityClassName() ?? ''),
                 'field' => $field,
                 'defaultValue' => 'boolean' === $field->getType() ? ($field->getDefaultValue() ? 'true' : 'false') : $field->getDefaultValue(),
-                'annotations' => $annotations,
+                'attributes' => $attributes,
             ];
 
             // add use on file if it's not the same namespace
@@ -124,67 +124,62 @@ class EntityGenerator extends AbstractGenerator
         return $content;
     }
 
-    protected function getDoctrineAnnotationsForField(EntityField $field)
+    protected function getDoctrineAttributesForField(EntityField $field)
     {
-        $annotations = [];
-        $options = $field->isRequired() ? ', nullable=false' : ', nullable=true';
-        $ormPrefix = static::$doctrineAnnotationPrefix;
+        $attributes = [];
+        $options = $field->isRequired() ? ', nullable: false' : ', nullable: true';
+        $ormPrefix = static::$doctrineAttributePrefix;
 
         if ('decimal' === $field->getType()) {
-            $options = ', scale=' . $field->getScale() . ', precision=' . $field->getPrecision();
+            $options = ', scale: '.($field->getScale() ?? 'null').', precision: '.($field->getPrecision() ?? 'null');
         } elseif ('string' === $field->getType()) {
-            $options = ", length=\"{$field->getLength()}\"";
+            $options = ', length: '.($field->getLength() ?? 'null');
         }
 
         if ($field->isPrimary()) {
-            $annotations[] = "{$ormPrefix}\Id()";
+            $attributes[] = "{$ormPrefix}Id]";
 
             if ($field->isAutoIncremented()) {
-                $annotations[] = "{$ormPrefix}\GeneratedValue()";
+                $attributes[] = "{$ormPrefix}GeneratedValue]";
             }
         }
 
         if ($field->isNativeType()) {
-            $annotations[] = "{$ormPrefix}\Column(type=\"{$field->getType()}\"{$options})";
+            $attributes[] = "{$ormPrefix}Column(type: '{$field->getType()}'{$options})]";
         } else {
+            $targetEntity = '\\'.$field->getEntityType().'::class';
+
             switch ($field->getRelationType()) {
                 case 'manyToOne':
                     $inversedBy = Inflector::pluralize(lcfirst($this->config->getEntityName()));
-                    $nullable = $field->isRequired() ? 'false' : 'true'; 
-                    $annotations[] = "{$ormPrefix}\ManyToOne(targetEntity=\"{$field->getEntityType()}\", inversedBy=\"{$inversedBy}\")";
-                    $joinColumn = "{$ormPrefix}\JoinColumn(name=\"{$field->getTableColumnName()}\", referencedColumnName=\"{$field->getReferencedColumnName()}\", nullable={$nullable})";
-                    $annotations[] = "{$ormPrefix}\JoinColumns({$joinColumn})";
+                    $nullable = $field->isRequired() ? 'false' : 'true';
+                    $attributes[] = "{$ormPrefix}ManyToOne(targetEntity: {$targetEntity}, inversedBy: '{$inversedBy}')]";
+                    $attributes[] = "{$ormPrefix}JoinColumn(name: '{$field->getTableColumnName()}', referencedColumnName: '{$field->getReferencedColumnName()}', nullable: {$nullable})]";
                     break;
                 case 'oneToOne':
-                    $annotations[] = "{$ormPrefix}\OneToOne(targetEntity=\"{$field->getEntityType()}\")";
+                    $attributes[] = "{$ormPrefix}OneToOne(targetEntity: {$targetEntity})]";
                     $nullable = $field->isRequired() ? 'false' : 'true';
-                    $joinColumn = "{$ormPrefix}\JoinColumn(name=\"{$field->getTableColumnName()}\", referencedColumnName=\"{$field->getReferencedColumnName()}\", nullable={$nullable})";
-                    $annotations[] = "{$ormPrefix}\JoinColumns({$joinColumn})";
+                    $attributes[] = "{$ormPrefix}JoinColumn(name: '{$field->getTableColumnName()}', referencedColumnName: '{$field->getReferencedColumnName()}', nullable: {$nullable})]";
                     break;
                 case 'oneToMany':
                     $mapped = lcfirst($this->config->getEntityName());
-                    $annotations[] = "{$ormPrefix}\OneToMany(targetEntity=\"{$field->getEntityType()}\", mappedBy=\"{$mapped}\", cascade={}, orphanRemoval=true)";
+                    $attributes[] = "{$ormPrefix}OneToMany(targetEntity: {$targetEntity}, mappedBy: '{$mapped}', cascade: [], orphanRemoval: true)]";
                     break;
                 case 'manyToMany':
                     $inversedBy = Inflector::pluralize(lcfirst($this->config->getEntityName()));
                     $relationParam = strpos($field->getJoinTable(), $field->getEntity()->getTableName()) == 0 ? 'mappedBy' : 'inversedBy';
-                    $annotations[] = "{$ormPrefix}\ManyToMany(targetEntity=\"{$field->getEntityType()}\", {$relationParam}=\"{$inversedBy}\", cascade={})";
-                    $annotations[] = "{$ormPrefix}\JoinTable(schema=\"`{$field->getJoinTableSchema()}`\", name=\"{$field->getJoinTable()}\",";
-                    $annotations[] = "\tjoinColumns={";
-                    $annotations[] = "\t\t{$ormPrefix}\JoinColumn(name=\"{$field->getTableColumnName()}\", referencedColumnName=\"{$field->getReferencedColumnName()}\")";
-                    $annotations[] = "\t},";
-                    $annotations[] = "\tinverseJoinColumns={";
-                    $annotations[] = "\t\t{$ormPrefix}\JoinColumn(name=\"{$field->getInverseTableColumnName()}\", referencedColumnName=\"{$field->getInverseReferencedColumnName()}\")";
-                    $annotations[] = "\t}";
-                    $annotations[] = ')';
+                    $attributes[] = "{$ormPrefix}ManyToMany(targetEntity: {$targetEntity}, {$relationParam}: '{$inversedBy}', cascade: [])]";
+                    $attributes[] = "{$ormPrefix}JoinTable(schema: '`{$field->getJoinTableSchema()}`', name: '{$field->getJoinTable()}')]";
+                    $attributes[] = "{$ormPrefix}JoinColumn(name: '{$field->getTableColumnName()}', referencedColumnName: '{$field->getReferencedColumnName()}')]";
+                    $attributes[] = "{$ormPrefix}InverseJoinColumn(name: '{$field->getInverseTableColumnName()}', referencedColumnName: '{$field->getInverseReferencedColumnName()}')]";
                     break;
             }
         }
 
-        return $annotations;
+        return $attributes;
     }
 
-    protected function generateSerializerAnnotationsForField(EntityField $field): array
+    protected function generateSerializerAttributesForField(EntityField $field): array
     {
         $prefix = CaseConverter::convertCamelCaseToSnakeCase($this->config->getEntityName());
         $groups = ["{$prefix}_full"];
@@ -192,7 +187,7 @@ class EntityGenerator extends AbstractGenerator
             $groups[] = "{$prefix}_id";
         }
 
-        return ['@Groups({"'.implode('","', $groups).'"})'];
+        return ["#[Groups(['".implode("', '", $groups)."'])]"];
     }
 
     /**

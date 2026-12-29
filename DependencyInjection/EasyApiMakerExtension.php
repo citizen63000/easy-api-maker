@@ -20,7 +20,7 @@ class EasyApiMakerExtension extends Extension
 
         // Convert config as parameters
         $this->loadParametersFromConfiguration($config, $container);
-        
+
         // Load services
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../config'));
         $loader->load('services.yml');

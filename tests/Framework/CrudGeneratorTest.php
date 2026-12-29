@@ -19,6 +19,7 @@ final class CrudGeneratorTest extends TestCase
 
         self::assertSame('App\\Controller\\Blog', $content['namespace']);
         self::assertSame('AbstractApiController', $content['parent']);
+        self::assertSame('CrudControllerTrait', $content['crud_trait']);
         self::assertSame('Article', $content['entity_name']);
         self::assertSame('App/Resources/config/routing/Blog/Article.yml', $content['routing_url']);
         self::assertSame('App/Controller/Blog/ArticleController.php', $content['controller_url']);
@@ -29,7 +30,7 @@ final class CrudGeneratorTest extends TestCase
         self::assertSame('App:Blog\\Article', $content['routingControllerPath']);
         self::assertSame("'title'", $content['nativeFieldsNames']);
         self::assertSame("'article_full', 'referential_short', 'category_id'", $content['serialization_groups']);
-        self::assertContains('EasyApiBundle\\Util\\Controller\\AbstractApiController', $content['uses']);
+        self::assertContains('EasyApiBundle\\Controller\\AbstractApiController', $content['uses']);
         self::assertContains('EasyApiBundle\\Util\\Controller\\CrudControllerTrait', $content['uses']);
         self::assertContains('App\\Entity\\Blog\\Article', $content['uses']);
         self::assertContains('App\\Form\\Type\\Blog\\ArticleType', $content['uses']);
@@ -65,6 +66,7 @@ final class CrudGeneratorTest extends TestCase
 
     public function testGenerateRendersControllerTemplateAndWritesFile(): void
     {
+        $this->container->setParameter('easy_api_maker.traits.crud', 'App\\Controller\\CustomCrudTrait');
         $config = EntityFactory::configuration();
         $config->addField(EntityFactory::nativeField('id', 'integer', true, true));
         $config->addField(EntityFactory::nativeField('title'));
@@ -79,9 +81,11 @@ final class CrudGeneratorTest extends TestCase
         $content = file_get_contents($path);
         self::assertStringContainsString('namespace App\\Controller\\Blog;', $content);
         self::assertStringContainsString('class ArticleController extends AbstractApiController', $content);
+        self::assertStringContainsString('use App\\Controller\\CustomCrudTrait;', $content);
         self::assertStringContainsString('public const string entityClass = Article::class;', $content);
         self::assertStringContainsString("public const array serializationGroups = ['article_full'];", $content);
-        self::assertStringContainsString('use CrudControllerTrait;', $content);
+        self::assertStringContainsString('use CustomCrudTrait;', $content);
+        self::assertStringNotContainsString('use CrudControllerTrait;', $content);
     }
 
     private function createArticleConfiguration(): EntityConfiguration

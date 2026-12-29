@@ -37,7 +37,7 @@ class RepositoryGenerator extends AbstractGenerator
 
         $files[] = "{$this->container->getParameter('kernel.project_dir')}/".$this->writeFile("src/{$path}", $filename, $fileContent, $dumpExistingFiles);
 
-        $files[] = $this->updateEntity( 'annotations', $dumpExistingFiles);
+        $files[] = $this->updateEntity( 'attributes', $dumpExistingFiles);
 
         return $files;
     }
@@ -50,7 +50,7 @@ class RepositoryGenerator extends AbstractGenerator
     protected function updateEntity(string $type, bool $dumpExistingFiles = false)
     {
         switch ($type){
-            case 'annotations':
+            case 'attributes':
                 return $this->updateEntityClass($dumpExistingFiles);
         }
     }
@@ -63,13 +63,26 @@ class RepositoryGenerator extends AbstractGenerator
     {
         $content = file_get_contents($this->config->getEntityFileClassPath());
         $repositoryClass = $this->config->getRepositoryClass();
+        $repositoryArgument = "repositoryClass: \\{$repositoryClass}::class";
+        $pattern = '/'.preg_quote('#[ORM\\Entity', '/').'\s*(?:\((?<arguments>[^\]]*)\))?\]/';
 
-        if (preg_match('/@ORM\\\Entity\(\)/', $content)) {
-            $content = str_replace('@ORM\\Entity()', "@ORM\Entity(repositoryClass=\"{$repositoryClass}\")", $content);
-        } elseif (preg_match('/@ORM\\\Entity\(.*repositoryClass="(.+)"\)/', $content, $matches)) {
-            $content = str_replace($matches[1], $repositoryClass, $content);
-        }
+        $content = preg_replace_callback(
+            $pattern,
+            static function (array $matches) use ($repositoryArgument): string {
+                $arguments = trim($matches['arguments'] ?? '');
 
-        return $this->writeFile($this->config->getEntityFileClassDirectory(), $this->config->getEntityFileClassName(), $content, $dumpExistingFiles);;
+                if (preg_match('/repositoryClass\s*:\s*[^,]+/', $arguments, $repositoryMatch)) {
+                    $arguments = str_replace($repositoryMatch[0], $repositoryArgument, $arguments);
+                } else {
+                    $arguments = ($arguments !== '' ? $arguments.', ' : '').$repositoryArgument;
+                }
+
+                return "#[ORM\\Entity({$arguments})]";
+            },
+            $content,
+            1
+        );
+
+        return $this->writeFile($this->config->getEntityFileClassDirectory(), $this->config->getEntityFileClassName(), $content, $dumpExistingFiles);
     }
 }

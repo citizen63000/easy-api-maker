@@ -111,6 +111,17 @@ final class TiCrudGeneratorTest extends TestCase
                 'values' => [['1', 'Title']],
             ]],
         ]);
+        $traits = [
+            'test_get' => 'App\\Tests\\CustomGetTrait',
+            'test_list' => 'App\\Tests\\CustomGetListTrait',
+            'test_create' => 'App\\Tests\\CustomCreateTrait',
+            'test_update' => 'App\\Tests\\CustomUpdateTrait',
+            'test_delete' => 'App\\Tests\\CustomDeleteTrait',
+            'test_describeform' => 'App\\Tests\\CustomDescribeFormTrait',
+        ];
+        foreach ($traits as $parameter => $trait) {
+            $this->container->setParameter('easy_api_maker.traits.'.$parameter, $trait);
+        }
         $twig = $this->createTemplateTwig([
             'skel/TI//abstract_context.php.twig' => 'TI/abstract_context.php.twig',
             'skel/TI//crud_get.php.twig' => 'TI/crud_get.php.twig',
@@ -141,10 +152,19 @@ final class TiCrudGeneratorTest extends TestCase
         self::assertStringContainsString("protected const ?string baseRouteName = 'blog_article';", $abstract);
         self::assertStringContainsString("protected static array \$additionalInitFiles = ['App/Blog/Article.yml'];", $abstract);
         self::assertStringContainsString('return [\'title\'];', $abstract);
-        self::assertStringContainsString(
-            'use CreateTestTrait;',
-            file_get_contents('tests/Functional/Blog/Article/PostTest.php')
-        );
+        $expectedTraits = [
+            'GetTest.php' => ['test_get', 'CustomGetTrait'],
+            'GetListTest.php' => ['test_list', 'CustomGetListTrait'],
+            'PostTest.php' => ['test_create', 'CustomCreateTrait'],
+            'PutTest.php' => ['test_update', 'CustomUpdateTrait'],
+            'DeleteTest.php' => ['test_delete', 'CustomDeleteTrait'],
+            'GetDescribeFormTest.php' => ['test_describeform', 'CustomDescribeFormTrait'],
+        ];
+        foreach ($expectedTraits as $filename => [$parameter, $shortName]) {
+            $content = file_get_contents('tests/Functional/Blog/Article/'.$filename);
+            self::assertStringContainsString("use {$traits[$parameter]};", $content);
+            self::assertStringContainsString("use {$shortName};", $content);
+        }
         self::assertStringContainsString(
             "'App/Blog/Article/article.csv': 'public.article'",
             file_get_contents('tests/data/csv/App/Blog/Article.yml')

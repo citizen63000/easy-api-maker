@@ -76,9 +76,10 @@ class CrudGenerator extends AbstractGenerator
         $transformedContext = str_replace('\\', '/', $this->config->getContextName());
         $context = str_replace('/', '\\', $this->config->getContextName());
 
+        $crudTrait = $this->container->getParameter('easy_api_maker.traits.crud');
         $uses = [
             $this->container->getParameter('easy_api_maker.inheritance.controller'),
-            $this->container->getParameter('easy_api.traits.crud'),
+            $crudTrait,
             "App\\Entity\\".(!empty($context) ? "{$context}\\" : '').$this->config->getEntityName(),
             "App\\Form\Type\\".(!empty($context) ? "{$context}\\" : '')."{$this->config->getEntityName()}Type",
         ];
@@ -86,6 +87,7 @@ class CrudGenerator extends AbstractGenerator
         return [
             'namespace' => "App\\Controller".(!empty($context) ? "\\{$context}" : ''),
             'parent' => EntityConfigLoader::getShortEntityType($this->container->getParameter('easy_api_maker.inheritance.controller')),
+            'crud_trait' => EntityConfigLoader::getShortEntityType($crudTrait),
             'entity_name' => $this->config->getEntityName(),
             'routing_url' => "App/Resources/config/routing/".(!empty($context) ? "{$transformedContext}/" : '')."{$this->config->getEntityName()}.yml",
             'controller_url' => "App/Controller/".(!empty($context) ? "{$transformedContext}/" : '').$this->config->getEntityName().'Controller.php',

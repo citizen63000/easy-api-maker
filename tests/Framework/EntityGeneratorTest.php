@@ -12,7 +12,7 @@ use Twig\Environment;
 
 final class EntityGeneratorTest extends TestCase
 {
-    public function testGenerateContentBuildsFieldsUsesAndClassAnnotations(): void
+    public function testGenerateContentBuildsFieldsUsesAndClassAttributes(): void
     {
         $config = EntityFactory::configuration();
         $config->setParentEntity(EntityFactory::configuration('BaseArticle', null));
@@ -32,15 +32,15 @@ final class EntityGeneratorTest extends TestCase
         self::assertSame('BaseArticle', $content['parent']);
         self::assertContains('App\\Entity\\BaseArticle', $content['uses']);
         self::assertContains('Doctrine\\ORM\\Mapping as ORM', $content['uses']);
-        self::assertContains('Symfony\\Component\\Serializer\\Annotation\\Groups', $content['uses']);
+        self::assertContains('Symfony\\Component\\Serializer\\Attribute\\Groups', $content['uses']);
         self::assertContains('App\\Entity\\Catalog\\Category', $content['uses']);
         self::assertContains('App\\Entity\\Catalog\\Comment', $content['uses']);
         self::assertContains('\\Doctrine\\Common\\Collections\\ArrayCollection', $content['uses']);
         self::assertContains('\\Doctrine\\Common\\Collections\\Collection', $content['uses']);
         self::assertContains('Ramsey\\Uuid\\Uuid', $content['uses']);
         self::assertContains('Ramsey\\Uuid\\UuidInterface', $content['uses']);
-        self::assertSame('@ORM\\Entity()', $content['classAnnotations'][0]);
-        self::assertSame('@ORM\\Table(schema="public", name="`article`")', $content['classAnnotations'][1]);
+        self::assertSame('#[ORM\\Entity]', $content['classAttributes'][0]);
+        self::assertSame("#[ORM\\Table(schema: 'public', name: '`article`')]", $content['classAttributes'][1]);
         self::assertSame('true', $content['fields'][2]['defaultValue']);
         self::assertSame('isActive', $content['fields'][2]['getter']);
         self::assertSame('UuidInterface', $content['fields'][5]['type']);
@@ -49,18 +49,18 @@ final class EntityGeneratorTest extends TestCase
             ['name' => 'uuid', 'entityType' => 'uuid'],
         ], $content['__construct']['fields']);
 
-        $categoryAnnotations = $content['fields'][3]['annotations'];
+        $categoryAttributes = $content['fields'][3]['attributes'];
         self::assertContains(
-            '@ORM\\ManyToOne(targetEntity="App\\Entity\\Catalog\\Category", inversedBy="articles")',
-            $categoryAnnotations
+            "#[ORM\\ManyToOne(targetEntity: \\App\\Entity\\Catalog\\Category::class, inversedBy: 'articles')]",
+            $categoryAttributes
         );
         self::assertContains(
-            '@ORM\\JoinColumns(@ORM\\JoinColumn(name="category_id", referencedColumnName="id", nullable=true))',
-            $categoryAnnotations
+            "#[ORM\\JoinColumn(name: 'category_id', referencedColumnName: 'id', nullable: true)]",
+            $categoryAttributes
         );
         self::assertContains(
-            '@ORM\\OneToMany(targetEntity="App\\Entity\\Catalog\\Comment", mappedBy="article", cascade={}, orphanRemoval=true)',
-            $content['fields'][4]['annotations']
+            "#[ORM\\OneToMany(targetEntity: \\App\\Entity\\Catalog\\Comment::class, mappedBy: 'article', cascade: [], orphanRemoval: true)]",
+            $content['fields'][4]['attributes']
         );
     }
 
@@ -92,7 +92,7 @@ final class EntityGeneratorTest extends TestCase
         $this->createGenerator($config)->content();
     }
 
-    public function testManyToManyAnnotationsContainJoinTableColumns(): void
+    public function testManyToManyAttributesContainJoinTableColumns(): void
     {
         $config = EntityFactory::configuration();
         $field = EntityFactory::collectionField('categories', 'App\\Entity\\Catalog\\Category', 'manyToMany');
@@ -104,18 +104,18 @@ final class EntityGeneratorTest extends TestCase
         $field->setInverseReferencedColumnName('id');
         $config->addField($field);
 
-        $annotations = $this->createGenerator($config)->doctrineAnnotations($field);
+        $attributes = $this->createGenerator($config)->doctrineAttributes($field);
 
         self::assertContains(
-            '@ORM\\ManyToMany(targetEntity="App\\Entity\\Catalog\\Category", mappedBy="articles", cascade={})',
-            $annotations
+            "#[ORM\\ManyToMany(targetEntity: \\App\\Entity\\Catalog\\Category::class, mappedBy: 'articles', cascade: [])]",
+            $attributes
         );
-        self::assertContains('@ORM\\JoinTable(schema="`public`", name="article_category",', $annotations);
-        self::assertContains("\t\t@ORM\\JoinColumn(name=\"article_id\", referencedColumnName=\"id\")", $annotations);
-        self::assertContains("\t\t@ORM\\JoinColumn(name=\"category_id\", referencedColumnName=\"id\")", $annotations);
+        self::assertContains("#[ORM\\JoinTable(schema: '`public`', name: 'article_category')]", $attributes);
+        self::assertContains("#[ORM\\JoinColumn(name: 'article_id', referencedColumnName: 'id')]", $attributes);
+        self::assertContains("#[ORM\\InverseJoinColumn(name: 'category_id', referencedColumnName: 'id')]", $attributes);
     }
 
-    public function testSerializerAnnotationsIncludeIdGroupOnlyForPrimaryField(): void
+    public function testSerializerAttributesIncludeIdGroupOnlyForPrimaryField(): void
     {
         $config = EntityFactory::configuration('BlogPost');
         $id = EntityFactory::nativeField('id', 'integer', true, true);
@@ -125,12 +125,12 @@ final class EntityGeneratorTest extends TestCase
         $generator = $this->createGenerator($config);
 
         self::assertSame(
-            ['@Groups({"blog_post_full","blog_post_id"})'],
-            $generator->serializerAnnotations($id)
+            ["#[Groups(['blog_post_full', 'blog_post_id'])]"],
+            $generator->serializerAttributes($id)
         );
         self::assertSame(
-            ['@Groups({"blog_post_full"})'],
-            $generator->serializerAnnotations($title)
+            ["#[Groups(['blog_post_full'])]"],
+            $generator->serializerAttributes($title)
         );
     }
 
@@ -162,8 +162,11 @@ final class EntityGeneratorTest extends TestCase
         self::assertStringContainsString('protected ?string $title = null;', $content);
         self::assertStringContainsString('public function getTitle(): ?string', $content);
         self::assertStringContainsString('public function setTitle(?string $title = null): void', $content);
-        self::assertStringContainsString('@ORM\\Column(type="string", length="120")', $content);
-        self::assertStringContainsString('@Groups({"article_full","article_id"})', $content);
+        self::assertStringContainsString('#[ORM\\Entity]', $content);
+        self::assertStringContainsString("#[ORM\\Column(type: 'string', length: 120)]", $content);
+        self::assertStringContainsString("#[Groups(['article_full', 'article_id'])]", $content);
+        self::assertStringNotContainsString('@ORM', $content);
+        self::assertStringNotContainsString('@Groups', $content);
     }
 
     private function createGenerator(EntityConfiguration $config, ?Environment $twig = null): EntityGenerator
@@ -176,14 +179,14 @@ final class EntityGeneratorTest extends TestCase
                 return $this->generateContent();
             }
 
-            public function doctrineAnnotations(EntityField $field): array
+            public function doctrineAttributes(EntityField $field): array
             {
-                return $this->getDoctrineAnnotationsForField($field);
+                return $this->getDoctrineAttributesForField($field);
             }
 
-            public function serializerAnnotations(EntityField $field): array
+            public function serializerAttributes(EntityField $field): array
             {
-                return $this->generateSerializerAnnotationsForField($field);
+                return $this->generateSerializerAttributesForField($field);
             }
         };
         $generator->useFixtureConfiguration($config);
