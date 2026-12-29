@@ -20,8 +20,8 @@ final class ConfigurationTest extends TestCase
             'entity_referential' => 'EasyApiBundle\\Entity\\AbstractBaseReferential',
             'form' => 'EasyApiBundle\\Form\\Type\\AbstractApiType',
             'repository' => 'EasyApiBundle\\Util\\AbstractRepository',
-            'controller' => 'EasyApiBundle\\Util\\Controller\\AbstractApiController',
-            'serialized_form' => 'EasyApiBundle\\Util\\Forms\\SerializedForm',
+            'controller' => 'EasyApiBundle\\Controller\\AbstractApiController',
+            'serialized_form' => 'EasyApiCore\\Util\\Forms\\SerializedForm',
         ], $config['inheritance']);
         self::assertSame([
             'crud' => 'EasyApiBundle\\Util\\Controller\\CrudControllerTrait',

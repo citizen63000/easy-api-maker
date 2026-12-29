@@ -5,9 +5,9 @@
   "keywords": ["api", "rest", "symfony"],
   "require": {
     "php": "^8.4",
-    "citizen63000/easy-api-bundle": "5.0.x-dev",
-    "citizen63000/easy-api-core": "dev-dev-3.0",
-    "citizen63000/easy-api-tests": "5.0.x-dev",
+    "citizen63000/easy-api-bundle": "^5.0",
+    "citizen63000/easy-api-core": "^3.0",
+    "citizen63000/easy-api-tests": "^5.0",
     "friendsofphp/php-cs-fixer": "@stable",
     "twig/twig": "^3.0"
   },
@@ -15,12 +15,6 @@
     "phpunit/phpunit": "9.*",
     "symfony/phpunit-bridge": "^6.4"
   },
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "https://github.com/citizen63000/easy-api-tests"
-    }
-  ],
   "config": {
     "discard-changes": true,
     "platform": {

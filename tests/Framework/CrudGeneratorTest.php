@@ -30,7 +30,7 @@ final class CrudGeneratorTest extends TestCase
         self::assertSame('App:Blog\\Article', $content['routingControllerPath']);
         self::assertSame("'title'", $content['nativeFieldsNames']);
         self::assertSame("'article_full', 'referential_short', 'category_id'", $content['serialization_groups']);
-        self::assertContains('EasyApiBundle\\Util\\Controller\\AbstractApiController', $content['uses']);
+        self::assertContains('EasyApiBundle\\Controller\\AbstractApiController', $content['uses']);
         self::assertContains('EasyApiBundle\\Util\\Controller\\CrudControllerTrait', $content['uses']);
         self::assertContains('App\\Entity\\Blog\\Article', $content['uses']);
         self::assertContains('App\\Form\\Type\\Blog\\ArticleType', $content['uses']);

@@ -26,7 +26,7 @@ return [
 ];
 ```
 
-Requires PHP ^8.4, `citizen63000/easy-api-core` and `citizen63000/easy-api-bundle`. The development dependencies also include `citizen63000/easy-api-tests` `5.0.x-dev`, installed from its GitHub VCS repository.
+Requires PHP ^8.4, `citizen63000/easy-api-core` `^3.0`, `citizen63000/easy-api-bundle` `^5.0` and `citizen63000/easy-api-tests` `^5.0`. All three packages are installed from Packagist; no VCS repository is required.
 
 ## Configuration
 
@@ -41,8 +41,8 @@ easy_api_maker:
         entity_referential: 'EasyApiBundle\Entity\AbstractBaseReferential'
         form: 'EasyApiBundle\Form\Type\AbstractApiType'
         repository: 'EasyApiBundle\Util\AbstractRepository'
-        controller: 'EasyApiBundle\Util\Controller\AbstractApiController'
-        serialized_form: 'EasyApiBundle\Util\Forms\SerializedForm'
+        controller: 'EasyApiBundle\Controller\AbstractApiController'
+        serialized_form: 'EasyApiCore\Util\Forms\SerializedForm'
     traits:
         crud: 'EasyApiBundle\Util\Controller\CrudControllerTrait'
         crud_get: 'EasyApiBundle\Util\Controller\CrudGetControllerTrait'

@@ -30,8 +30,8 @@ abstract class TestCase extends PHPUnitTestCase
         $this->container->setParameter('easy_api_maker.inheritance.entity_referential', 'EasyApiBundle\\Entity\\AbstractBaseReferential');
         $this->container->setParameter('easy_api_maker.inheritance.form', 'EasyApiBundle\\Form\\Type\\AbstractApiType');
         $this->container->setParameter('easy_api_maker.inheritance.repository', 'EasyApiBundle\\Util\\AbstractRepository');
-        $this->container->setParameter('easy_api_maker.inheritance.controller', 'EasyApiBundle\\Util\\Controller\\AbstractApiController');
-        $this->container->setParameter('easy_api_maker.inheritance.serialized_form', 'EasyApiBundle\\Util\\Forms\\SerializedForm');
+        $this->container->setParameter('easy_api_maker.inheritance.controller', 'EasyApiBundle\\Controller\\AbstractApiController');
+        $this->container->setParameter('easy_api_maker.inheritance.serialized_form', 'EasyApiCore\\Util\\Forms\\SerializedForm');
         $this->container->setParameter('easy_api_maker.traits.crud', 'EasyApiBundle\\Util\\Controller\\CrudControllerTrait');
         $this->container->setParameter('easy_api_maker.traits.crud_get', 'EasyApiBundle\\Util\\Controller\\CrudGetControllerTrait');
         $this->container->setParameter('easy_api_maker.traits.crud_list', 'EasyApiBundle\\Util\\Controller\\CrudFilteredListControllerTrait');
