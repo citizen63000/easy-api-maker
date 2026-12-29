@@ -34,6 +34,15 @@ final class EasyApiMakerExtensionTest extends TestCase
             '@EasyApiMaker/skeleton/',
             $this->container->getParameter('easy_api_maker.inheritance.generator_skeleton_path')
         );
+        self::assertSame(
+            'EasyApiBundle\\Util\\Controller\\CrudControllerTrait',
+            $this->container->getParameter('easy_api_maker.traits.crud')
+        );
+        self::assertSame(
+            'EasyApiTests\\Crud\\GetTestTrait',
+            $this->container->getParameter('easy_api_maker.traits.test_get')
+        );
+        self::assertFalse($this->container->hasParameter('easy_api.traits.crud'));
 
         foreach ([MakeCrudCommand::class, MakeEntityCommand::class, MakeFormCommand::class, MakeRepositoryCommand::class, MakeTICommand::class] as $commandClass) {
             self::assertTrue($this->container->hasDefinition($commandClass), $commandClass.' must be registered.');
@@ -46,6 +55,10 @@ final class EasyApiMakerExtensionTest extends TestCase
             'inheritance' => [
                 'controller' => 'App\\Controller\\AbstractController',
                 'serialized_form' => 'App\\Form\\SerializedForm',
+            ],
+            'traits' => [
+                'crud' => 'App\\Controller\\CustomCrudTrait',
+                'test_create' => 'App\\Tests\\CustomCreateTestTrait',
             ],
         ]], $this->container);
 
@@ -60,6 +73,18 @@ final class EasyApiMakerExtensionTest extends TestCase
         self::assertSame(
             'EasyApiBundle\\Util\\AbstractRepository',
             $this->container->getParameter('easy_api_maker.inheritance.repository')
+        );
+        self::assertSame(
+            'App\\Controller\\CustomCrudTrait',
+            $this->container->getParameter('easy_api_maker.traits.crud')
+        );
+        self::assertSame(
+            'App\\Tests\\CustomCreateTestTrait',
+            $this->container->getParameter('easy_api_maker.traits.test_create')
+        );
+        self::assertSame(
+            'EasyApiTests\\Crud\\GetTestTrait',
+            $this->container->getParameter('easy_api_maker.traits.test_get')
         );
     }
 }

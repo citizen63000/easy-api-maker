@@ -57,11 +57,11 @@ Le projet est monté dans `/app` dans le conteneur. Les commandes ci-dessous sup
 
 ### État mesuré
 
-- **12 fichiers de test**, **61 tests**, **309 assertions**, aucun test skippé.
+- **12 fichiers de test**, **61 tests**, **333 assertions**, aucun test skippé.
 - Dernier rapport `--coverage-text` avec la configuration actuelle :
   - classes : **25,00 %** (4/16) ;
-  - méthodes : **69,32 %** (61/88) ;
-  - lignes : **80,51 %** (665/826).
+  - méthodes : **69,66 %** (62/89) ;
+  - lignes : **81,08 %** (690/851).
 
 Mettre à jour ces chiffres lorsque la suite ou le périmètre de couverture change. La configuration utilise `processUncoveredFiles=true` et inclut `Command/`, `DependencyInjection/`, `Framework/` et `EasyApiMaker.php`.
 

@@ -20,5 +20,5 @@ class {{ entity_name }}Controller extends {{ parent }}
     public const array filterFields = [{{ nativeFieldsNames|raw }}];
     public const array filterSortFields = [{{ nativeFieldsNames|raw }}];
 
-    use CrudControllerTrait;
+    use {{ crud_trait }};
 }

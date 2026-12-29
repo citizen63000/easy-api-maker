@@ -43,7 +43,23 @@ easy_api_maker:
         repository: 'EasyApiBundle\Util\AbstractRepository'
         controller: 'EasyApiBundle\Util\Controller\AbstractApiController'
         serialized_form: 'EasyApiBundle\Util\Forms\SerializedForm'
+    traits:
+        crud: 'EasyApiBundle\Util\Controller\CrudControllerTrait'
+        crud_get: 'EasyApiBundle\Util\Controller\CrudGetControllerTrait'
+        crud_list: 'EasyApiBundle\Util\Controller\CrudFilteredListControllerTrait'
+        crud_create: 'EasyApiBundle\Util\Controller\CrudCreateControllerTrait'
+        crud_update: 'EasyApiBundle\Util\Controller\CrudUpdateControllerTrait'
+        crud_delete: 'EasyApiBundle\Util\Controller\CrudDeleteControllerTrait'
+        crud_describeform: 'EasyApiBundle\Util\Controller\CrudDescribeFormControllerTrait'
+        test_get: 'EasyApiTests\Crud\GetTestTrait'
+        test_list: 'EasyApiTests\Crud\GetListTestTrait'
+        test_create: 'EasyApiTests\Crud\CreateTestTrait'
+        test_update: 'EasyApiTests\Crud\UpdateTestTrait'
+        test_delete: 'EasyApiTests\Crud\DeleteTestTrait'
+        test_describeform: 'EasyApiTests\Crud\GetDescribeFormTestTrait'
 ```
+
+The `traits` values are exposed as container parameters under `easy_api_maker.traits.*`. `api:make:crud` uses `crud` for the controller's aggregate trait, and `api:make:ti` uses the six `test_*` values for the corresponding generated test classes. Both the import and the short trait name are generated from the configured class.
 
 ## Doctrine mappings
 
